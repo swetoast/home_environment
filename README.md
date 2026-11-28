@@ -1,259 +1,179 @@
 # Environment Engine
 
-[![hacs][hacs-badge]][hacs-url]
+[![HACS][hacs-badge]][hacs-url]
 
-An autonomous climate, air-quality and humidity controller for Home Assistant.
+An autonomous cooling, air-quality and humidity controller for Home Assistant.
 
-You point it at whatever sensors and devices a room already has. It decides when to cool, when a
-fan is enough, when to dehumidify, when to shut the blinds, when to seal the flat against outdoor
-smoke, when to run the purifier, and when to leave everything alone.
+Environment Engine works with the sensors and devices already in your rooms. It decides when to cool, circulate air, dehumidify, shade windows, protect against poor outdoor air, run a purifier, or leave everything alone.
 
-**It never heats.** Cooling, air quality and humidity only, so it will not fight your radiators in
-winter.
+**It never heats.** It manages cooling, air quality and humidity without competing with your heating system.
 
 ## Highlights
 
-- **Your setpoint is the setpoint.** Above it, the engine cools. Only a safety hold overrides that:
-  not price, not the time of night, not a comfort model.
-- **Learns your room.** Fits the actual thermal physics online (envelope leakiness, solar gain, how
-  much your AC really removes, the heat you add by being home) and cools *ahead* of the heat.
-- **Electricity-aware.** Reads the spot-price forecast and banks cooling while power is cheap.
-  Never lets price stop it cooling. Can optionally pre-cool ahead of a forecast hot afternoon
-  when power is cheaper now than it will be then.
-- **Knows what's in the outside air.** Seals against smoke, pollen or gas, and only runs the
-  purifier for the things a filter can actually catch (particulates), not gases it can't.
-- **Safety first.** Smoke, an overloaded outlet, or nearby lightning stop everything immediately.
-- **Works with what you have.** Every sensor and device slot is optional. A room with one fan and a
-  thermometer still gets sensible behaviour.
+- **Your setpoint comes first.** Above your target temperature, the engine calls for cooling whenever the equipment can safely run.
+- **Learns your room.** Models heat entering the room, solar gain, cooling performance and occupancy to anticipate rising temperatures.
+- **Responds to outdoor air.** Seals against smoke, pollen and harmful gases, while using filtration for pollutants a purifier can actually capture.
+- **Safety first.** Smoke, outlet overload and nearby lightning trigger protective holds.
+- **Works with what you have.** Sensor and device slots are optional, and a basic room with a fan and thermometer can still benefit.
+- **Observe before enabling control.** Auto Apply can stay off while you review decisions.
 
 ## Requirements
 
-- Home Assistant 2024.6 or newer
+- Home Assistant 2026.11 or newer
 - At least one climate, fan or purifier entity to control
-- No external dependencies, no cloud, no API keys
+- No external dependencies, cloud service or API keys
 
 ## Installation
 
 ### HACS
 
-1. In HACS, go to **Integrations → ⋮ → Custom repositories**.
-2. Add `https://github.com/swetoast/environment_engine` as an **Integration**.
-3. Search for **Environment Engine**, install it, and restart Home Assistant.
+1. In HACS, open **Integrations → ⋮ → Custom repositories**.
+2. Add `https://github.com/swetoast/home_environment/` as an **Integration**.
+3. Search for **Environment Engine**, install it and restart Home Assistant.
 
 ### Manual
 
-1. Copy `custom_components/environment_engine` into your Home Assistant
-   `config/custom_components` directory.
+1. Copy `custom_components/environment_engine` to your Home Assistant `config/custom_components` directory.
 2. Restart Home Assistant.
 
 ## Configuration
 
-Everything is configured in the UI: **Settings → Devices & Services → Add Integration →
-Environment Engine**. Nothing goes in `configuration.yaml`.
+Configure the integration through **Settings → Devices & Services → Add Integration → Environment Engine**. No `configuration.yaml` entries are required.
 
-There are two kinds of entry.
+### Global entry
 
-### Global entry (add this once)
-
-Shared outdoor data, so you set it once rather than repeating it per room. Every field is optional.
+Add one global entry for data shared across rooms. Every field is optional.
 
 | Field | Used for |
 |---|---|
-| Weather (outdoor) | Outdoor temperature and the forecast |
-| Forecast source | Forecast highs, for pre-cooling before a hot afternoon |
-| Outdoor air quality (AQI or PM) | Sealing the home during a smoke event |
-| Outdoor pollen (grains/m³) | Sealing + purifying during a pollen peak. Filterable, so the purifier helps |
-| Outdoor gas (ozone / CO / NO₂) | Sealing during a gas event. A filter can't scrub gases, so it seals only |
-| Energy price | Shifting cooling toward cheap power |
-| Average / reference price | Deciding what counts as expensive |
-| Price forecast | Finding the cheapest upcoming window |
-| Lightning sensor (Blitzortung) | Stopping everything during a storm |
+| Weather (outdoor) | Outdoor temperature and weather conditions |
+| Forecast source | Forecast highs and anticipating hot afternoons |
+| Outdoor air quality (AQI or PM) | Protecting rooms during outdoor pollution events |
+| Outdoor pollen (grains/m³) | Sealing and filtering during pollen peaks |
+| Outdoor gas (ozone / CO / NO₂) | Sealing during gas pollution events |
+| Lightning sensor (Blitzortung) | Protective holds during nearby storms |
 
-### Room entry (add one per room)
+### Room entry
 
-Point it at what the room actually has. **Every slot is optional and every slot accepts multiple
-entities.**
+Add one entry for each room. Every slot is optional and can accept multiple entities.
 
 | Section | Slots |
 |---|---|
-| **Climate & comfort** | air conditioner / heat pump, indoor temperature, fan, blinds, light level |
+| **Climate & comfort** | Air conditioner / heat pump, indoor temperature, fan, blinds, light level |
 | **Air quality** | AQI, PM1, PM2.5, PM10, purifier, purifier ionizer, ventilation, CO₂, VOC |
-| **Humidity** | indoor humidity, humidifier / dehumidifier |
-| **Presence & safety** | occupancy, window/door contact, smoke alarm, outlet overload, exhaust vent contact |
+| **Humidity** | Indoor humidity, humidifier / dehumidifier |
+| **Presence & safety** | Occupancy, window/door contact, smoke alarm, outlet overload, exhaust vent contact |
 
-Leave **Auto Apply** off at first. The engine will decide and report without touching anything,
-which is a good way to watch what it *would* do before letting it act.
+Start with **Auto Apply** off. The engine can evaluate conditions and report its decisions without sending device commands. Enable it when you are ready for automatic control.
 
-> After changing anything in the config flow, **fully restart Home Assistant**. A reload is not
-> enough, because Home Assistant caches integration translations.
+> After changing the config flow, fully restart Home Assistant. Reloading alone may not refresh cached integration translations.
 
 ## Options
 
-Every option has inline help in the config flow. These are the ones that most change how it feels.
+Options have inline help in the configuration flow. Key settings include:
 
 | Option | Default | What it does |
 |---|---|---|
-| Target temperature | 22 °C | The number. Above it, the engine cools. |
-| Humidity sensitivity | Normal | The dew point at which damp air starts costing you a degree of setpoint, and at which dehumidifying kicks in. Tolerant 17 °C · Normal 15 · Sensitive 13 · Very sensitive 11. |
-| Quiet hours | Off | A nightly window where the compressor is held back and the unit fans instead. |
-| Cool anyway above | 26 °C | Hard limit during quiet hours. Cross it and the compressor runs, full stop. |
-| Let an empty home drift up to | 4 °C | How far above target an unoccupied room may get before the engine caps it, so you do not walk into a 31 °C flat. `0` lets it drift freely. |
-| Dry the coil after cooling | 120 s | Runs the fan briefly after a cycle to evaporate the wet coil. This is what stops an air conditioner smelling. `0` disables. |
-| Lightning reaction radius | 40 km | Any strike inside this stops the compressor. Closer and busier storms hold longer. |
-| Pollen threshold | 1.0 grains/m³ | Outdoor pollen level at which the home seals and the purifier runs. |
-| Pre-cool ahead of forecast heat | Off | Opt-in. Banks cooling before a hot afternoon when power is cheaper now than then. Only ever cools harder, never stops the engine cooling a hot room. |
-| Portable AC | Off | Gates cooling on a real vent signal. See below. |
-| Auto Apply | Off | Master switch: decide only, or actually act. |
+| Target temperature | 22 °C | Requested room temperature for cooling |
+| Humidity sensitivity | Normal | Dew-point sensitivity for humidity-aware cooling and dehumidification: Tolerant 17 °C, Normal 15 °C, Sensitive 13 °C, Very sensitive 11 °C |
+| Quiet hours | Off | Nightly period that limits compressor operation, subject to the high-temperature override |
+| Cool anyway above | 26 °C | Temperature at which cooling overrides quiet hours |
+| Let an empty home drift up to | 4 °C | Permitted rise above target when unoccupied; `0` allows unrestricted drift |
+| Dry the coil after cooling | 120 s | Brief fan run after cooling to help dry the coil; `0` disables it |
+| Lightning reaction radius | 40 km | Distance within which lightning can trigger a protective hold |
+| Pollen threshold | 1.0 grains/m³ | Outdoor pollen level that triggers protective air handling |
+| Portable AC | Off | Requires a confirmed exhaust vent before compressor operation |
+| Auto Apply | Off | Switches between decision-only and automatic control |
 
 ## Entities
 
-Each room entry creates:
+Each room entry creates the following entities:
 
-| Entity | Type | Tells you |
+| Entity | Type | Purpose |
 |---|---|---|
-| Decision | Sensor | What the engine is doing right now, per device, in plain language |
-| Cooling Demand | Sensor (%) | How strongly the room wants cooling, and the reasoning behind it |
-| Effectiveness | Sensor (%) | How well each system performs vs this room's own best: climate, air, humidity, whichever it has |
-| Air Conditioner Used Today | Sensor (h) | Daily runtime |
-| Air Purifier Used Today | Sensor (h) | Daily runtime; the lifetime total drives the filter reminder |
-| Struggling To Cool | Binary sensor | The AC is running but the room keeps gaining heat |
-| Unexplained Heat | Binary sensor | The room is warming in a way the learned model cannot account for |
-| Filter Due | Binary sensor | Measured filter degradation, or configured hours |
-| Blocked | Binary sensor | A safety hold is active |
+| Decision | Sensor | Current device decisions and their explanations |
+| Cooling Demand | Sensor (%) | Cooling demand and its contributing conditions |
+| Effectiveness | Sensor (%) | Performance relative to the room's learned baseline |
+| Air Conditioner Used Today | Sensor (h) | Daily air-conditioner runtime |
+| Air Purifier Used Today | Sensor (h) | Daily purifier runtime |
+| Struggling To Cool | Binary sensor | Cooling is active but room temperature keeps rising |
+| Unexplained Heat | Binary sensor | Warming that the learned model cannot explain |
+| Filter Due | Binary sensor | Filter maintenance indicated by performance or runtime |
+| Blocked | Binary sensor | A protective hold is active |
 | Invalid Entities | Binary sensor | A configured entity is missing or unavailable |
-| Diagnostics | Sensor | Engine internals: capabilities, model fit, price rank, lightning |
-| Auto Apply | Switch | Decide only, or act |
-| Exhaust Vented | Switch | Manual vent signal for a portable AC |
-| Apply Decision | Button | Act on the current decision now |
-| Refresh Decision | Button | Re-evaluate without waiting for the next update |
-| Reset Learning | Button | Forget everything learned about this room |
+| Diagnostics | Sensor | Engine capabilities, learning and safety diagnostics |
+| Auto Apply | Switch | Enable or disable automatic commands |
+| Exhaust Vented | Switch | Manual vent confirmation for a portable AC |
+| Apply Decision | Button | Apply the current decision immediately |
+| Refresh Decision | Button | Re-evaluate current conditions |
+| Reset Learning | Button | Clear the room's learned model |
 
 ## How it decides
 
-One rule matters more than the rest: **above your setpoint means cool.** Humidity and outdoor heat
-are context, and context may only ever make it cool *harder*, never less, and never "the room is
-fine actually".
+**The target temperature is the cooling reference.** Humidity and predicted heat can increase cooling demand, but do not replace the temperature you set. Safety and equipment protections can temporarily prevent compressor operation.
 
-```
-safety blocked (smoke / lightning / outlet)   →  everything off
-above your setpoint, compressor available     →  cool
-above your setpoint, compressor blocked       →  fan only
-at setpoint but the air is too damp           →  dry
-otherwise                                     →  off
-```
+1. **Safety hold:** Stop affected equipment while the hazard persists.
+2. **Above target, compressor available:** Cool the room.
+3. **Above target, compressor unavailable:** Use fan-only operation where appropriate.
+4. **At target, humidity too high:** Dehumidify if supported and safe.
+5. **Otherwise:** Leave cooling off.
 
-Setpoints are whole degrees, because that is what an air conditioner accepts, and they are rounded
-**down**: when the choice is between two integers, the colder one wins.
+The engine uses whole-degree cooling setpoints and rounds down when choosing between supported integer settings.
 
-`fan only` is what the unit does when the compressor *cannot* or *need not* run: quiet hours, an
-unvented portable unit, the few minutes the compressor is protected after stopping, a standalone
-fan that has gone offline, free cooling through an open window, or drying the coil after a cycle.
-It is never chosen instead of cooling. A fan moves heat around, it does not remove any.
+**Fan and purifier control are separate.** Fans provide circulation for heat and damp conditions. Purifiers respond to air quality. Poor air does not, by itself, call for a circulation fan; heat does not, by itself, call for purification.
 
-Night, expensive power and an open window can ease off *extra* cooling (the degrees the engine
-drives below your number on a hot day). They cannot lift the setpoint above your number.
+**Quiet hours and open windows** may reduce additional cooling or affect which equipment can run. Compressor protection, portable-AC vent checks and coil-drying cycles may also produce fan-only operation.
 
-**The fan and the purifier are independent.** The fan runs for heat (circulation, a comfort breeze,
-pulling cooler air through an open window) and for damp (airflow against mould). The purifier runs
-for air quality and nothing else. A fan filters nothing, so bad air never starts it, and heat never
-starts the purifier. Each device is commanded on its own channel, so a change to one does not
-re-send the other.
+**When the room is empty**, the engine can allow some temperature drift while still limiting excessive heat and managing humidity. Blinds continue shading and the purifier responds to air quality independently of occupancy.
 
-**An empty home.** Cooling stops, apart from capping the drift and drying a damp flat. Blinds keep
-shading. The purifier keeps following the air: it runs if the air needs it and switches off when it
-is clean.
-
-**Ozone-aware ionizer.** A purifier ionizer produces ozone, itself a lung irritant, so the engine
-only runs it in an **empty room** and stands it down the moment you're detected present. The plain
-purifier keeps running either way. With no occupancy sensor it assumes you're home and leaves the
-ionizer off.
+**Ionizer safety:** The ionizer is permitted only when the room is known to be empty. If occupancy is detected, or no occupancy sensor is available, it stays off. Ordinary purification can continue.
 
 ## Outdoor air: pollen, smoke and gas
 
-Sealing the home helps against some outdoor threats and not others, so the engine treats them
-differently instead of collapsing everything into one number:
+The engine distinguishes between outdoor pollutants:
 
-- **Particulates: smoke, PM, pollen.** A HEPA filter genuinely catches these, so the engine
-  seals *and* runs the purifier hard. Wire your pollen sensor (grains/m³) into the pollen slot and
-  hay-fever season is handled automatically.
-- **Gases: ozone, CO, NO₂, SO₂.** A filter can't scrub a gas, so the engine seals to keep it out
-  but does **not** ramp the purifier. Running it would just waste filter life pretending to help.
+- **Smoke, particulate matter and pollen:** Seal against polluted outdoor air and use suitable particulate filtration.
+- **Gases such as ozone, CO, NO₂ and SO₂:** Seal against outdoor exposure without assuming that a standard particulate filter can remove gases.
 
-Both the outdoor air-quality and pollen sensors carry a forecast, so the engine also **airs out
-pre-emptively**: if the room is getting stuffy and outdoor air is about to turn bad, it opens up now,
-while the outside is still clean, because once the threat arrives the window has to shut.
+Where supported forecast data is available, the engine can also ventilate before outdoor air deteriorates, rather than waiting until conditions require sealing.
 
 ## Portable air conditioners
 
-A portable unit dumps condenser heat down its exhaust hose, so running it unvented actively *heats*
-the room. Mark it **portable** and cooling is gated on a real vent signal: either a contact sensor
-on the window the hose goes through, or the **Exhaust Vented** switch.
+A portable AC must exhaust condenser heat outdoors. If you enable **Portable AC**, the engine requires confirmation from a dedicated exhaust vent contact or the **Exhaust Vented** switch before cooling or drying.
 
-A general door or window sensor will **not** do: an open interior door does not vent the hose.
-When it cannot cool, the unit falls back to fan-only to keep air moving. The manual switch
-auto-reverts after a few hours, and that deadline survives a restart, so a forgotten toggle cannot
-strand the unit into heating the room.
+A general door or window sensor is not a substitute for a confirmed exhaust connection. If a dedicated exhaust vent contact is configured, the vent gate applies even without the Portable AC option. Without vent confirmation, the engine can fall back to fan-only operation.
 
-**The vent gate applies whenever an exhaust vent contact is wired, even if you don't tick
-"Portable AC".** Cooling *and* drying are both blocked until venting is confirmed. The engine
-never runs the compressor into an unvented hose. If you have neither a portable unit nor a vent
-contact, there is no hose to vent and no gate.
+The manual vent switch expires automatically after a few hours, including across restarts, to avoid leaving an outdated confirmation active.
 
 ## What it learns
 
-The engine fits your room's physics online: how fast outdoor heat bleeds in, how much the sun adds,
-how much your AC really removes, and how much heat you add just by being in the room. From that it
-can answer *"if I do nothing, what will this room read in half an hour?"* and start cooling before
-it needs to.
+Environment Engine estimates how the room responds to outdoor heat, sunlight, occupancy and cooling. With enough reliable observations, it can anticipate temperature changes and begin cooling before the room becomes too warm.
 
-It measures your purifier the same way, so the filter reminder is based on measured loss of
-cleaning power rather than an hours guess, and it will tell you when the AC is running but losing,
-which is usually a door left open, a dirty filter, or an undersized unit.
+It also tracks equipment effectiveness against observed performance in that room. This helps identify cooling that is struggling and purifier performance that has deteriorated. The **Effectiveness** sensor remains in a learning state until a useful baseline exists.
 
-The **Effectiveness** sensor turns this into one glanceable number per system, measured against
-what *this* room has proven it can do, not an assumed ideal, so it works for any hardware. 100 %
-means "as good as this room gets"; a sustained drop is the signal that something changed. It reads
-"learning" until it has a baseline, and stays neutral rather than accusing new equipment.
-
-It stays honest about all of it. Samples taken with a window open, a mode change mid-interval, a
-restart gap, or a sensor glitch are discarded; coefficients are clamped to physically possible
-ranges; and until there is enough evidence the engine simply stays reactive rather than acting on a
-guess.
+Unreliable observations, including sensor glitches, restart gaps, open windows and mode changes during a sample, are excluded from learning. Until the model has enough evidence, the engine relies on current conditions rather than speculative predictions.
 
 ## Troubleshooting
 
-**Nothing is happening.** Check **Auto Apply** is on, then the **Blocked** and **Invalid Entities**
-sensors.
+**Nothing happens.** Check **Auto Apply**, then **Blocked** and **Invalid Entities**.
 
-**It stopped during a storm.** That is the lightning hold. Any strike inside the reaction radius
-stops the compressor, and closer or busier storms hold longer.
+**Cooling stops during a storm.** Check the lightning hold and configured reaction radius.
 
-**A portable AC will not cool.** It needs a vent signal: the exhaust vent contact, or the
-**Exhaust Vented** switch. This is deliberate: an unvented portable unit dumps its condenser heat
-back into the room, so the engine refuses to cool or dry until venting is confirmed. Flip the
-switch on only when the hose is actually out the window.
+**A portable AC will not cool.** Confirm the exhaust hose is properly vented and check the dedicated contact or **Exhaust Vented** switch.
 
-**Options changed but nothing happened.** Fully restart Home Assistant; a reload is not enough.
+**An option change has not taken effect.** Fully restart Home Assistant.
 
-**It is cooling less than expected.** Check quiet hours, and whether the room is genuinely above
-your target. The **Decision** sensor states its reasoning in plain language.
+**Cooling seems weaker than expected.** Check the target temperature, quiet hours, safety holds and the **Decision** sensor.
 
-**The fan and the purifier start together.** They should not: the fan answers heat and damp, the
-purifier answers air quality, and neither reads the other's signal. If they move together, check
-**Invalid Entities** for an entity listed "in both" slots. A fan and a purifier both live in Home
-Assistant's `fan` domain, so it is easy to put the purifier in the fan slot. Give each device its
-own slot. Until you do, the purifier slot wins and the fan channel leaves that entity alone.
+**Fan and purifier activate together unexpectedly.** Check whether the same `fan` entity was assigned to both slots. A purifier may also appear in Home Assistant's `fan` domain; assign each device to its intended slot.
 
-**A device was offline when the engine decided.** Its command is kept and sent once the device is
-available again. **Apply Decision** re-sends everything immediately.
+**A device was unavailable.** Review the current decision and use **Apply Decision** to send it again when the device is available.
 
-**Something looks wrong and you want to report it.** Download diagnostics from the integration's
-device page. It includes the learned model, which is the only state that cannot be reconstructed
-from your config.
+**Reporting a problem.** Download diagnostics from the integration's device page and include a description of the observed behavior.
 
 ## Contributing
 
-Issues and pull requests are welcome. The test suite runs without a Home Assistant install:
+Issues and pull requests are welcome. Run the tests and static checks with:
 
 ```bash
 python -m pytest tests/ -q
@@ -262,9 +182,7 @@ python -m pyflakes custom_components
 
 ## License
 
-See the `LICENSE` file in the repository.
+See the [LICENSE](LICENSE) file.
 
 [hacs-badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg
 [hacs-url]: https://github.com/hacs/integration
-[release-badge]: https://img.shields.io/github/v/release/swetoast/environment_engine
-[release-url]: https://github.com/swetoast/environment_engine/releases
