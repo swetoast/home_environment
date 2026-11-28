@@ -4,8 +4,6 @@
 
 **Home Environment** is a Home Assistant integration that provides room management for cooling, particle filtration and ventilation advice using the sensors and devices already in your home. It can control an air conditioner, air purifier and room fan, while explaining its decisions through Home Assistant entities.
 
-It **never enables heating**. Cooling and drying on a portable air conditioner require confirmation that its exhaust is fitted.
-
 ## Features
 
 - **Cooling and dehumidification:** Uses room temperature and humidity, with separate start and stop thresholds to avoid rapid switching.
