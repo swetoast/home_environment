@@ -1,0 +1,12 @@
+{
+  "domain": "home_environment",
+  "name": "Home Environment",
+  "codeowners": ["@swetoast"],
+  "config_flow": true,
+  "dependencies": [],
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "quality_scale": "custom",
+  "requirements": [],
+  "version": "1.4.2"
+}

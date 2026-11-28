@@ -1,0 +1,62 @@
+{
+  "entity": {
+    "sensor": {
+      "air_conditioner": {
+        "default": "mdi:air-conditioner",
+        "state": {
+          "off": "mdi:power-off",
+          "not_vented": "mdi:pipe-disconnected",
+          "drying": "mdi:water-percent",
+          "circulating": "mdi:fan",
+          "evening": "mdi:bed-clock",
+          "air_out_first": "mdi:window-open-variant",
+          "thunder": "mdi:weather-lightning"
+        }
+      },
+      "air_purifier": {
+        "default": "mdi:air-purifier",
+        "state": {
+          "off": "mdi:air-purifier-off",
+          "thunder": "mdi:weather-lightning"
+        }
+      },
+      "bedroom_fan": {
+        "default": "mdi:fan",
+        "state": {
+          "off": "mdi:fan-off",
+          "thunder": "mdi:weather-lightning"
+        }
+      },
+      "sensor_dropouts": {
+        "default": "mdi:access-point-network-off"
+      }
+    },
+    "binary_sensor": {
+      "air_out": {
+        "default": "mdi:window-closed-variant",
+        "state": {
+          "on": "mdi:window-open-variant"
+        }
+      },
+      "thunder_protection": {
+        "default": "mdi:shield-outline",
+        "state": {
+          "on": "mdi:weather-lightning"
+        }
+      }
+    },
+    "switch": {
+      "automatic": {
+        "default": "mdi:robot"
+      },
+      "exhaust_vented": {
+        "default": "mdi:pipe"
+      }
+    },
+    "event": {
+      "activity": {
+        "default": "mdi:history"
+      }
+    }
+  }
+}

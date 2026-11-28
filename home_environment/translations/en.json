@@ -1,0 +1,260 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Home Environment",
+        "description": "Pick the sensors and devices. Any can be left out.",
+        "data": {
+          "name": "Name",
+          "living_temperature": "Living room temperature",
+          "living_backup": "Backup temperatures",
+          "living_humidity": "Living room humidity",
+          "bedroom_temperature": "Bedroom temperature",
+          "bedroom_presence": "Bedroom presence",
+          "voc_sensor": "Bedroom VOC",
+          "co2_sensor": "Bedroom CO₂",
+          "pm25_sensor": "PM2.5",
+          "weather": "Weather (forecast)",
+          "pollen_sensors": "Pollen",
+          "outdoor_aqi": "Outdoor air quality",
+          "persons": "People who live here",
+          "air_conditioner": "Air conditioner",
+          "air_purifier": "Air purifier",
+          "bedroom_fan": "Bedroom fan",
+          "strike_distance": "Closest lightning strike",
+          "storm_eta": "Storm arrival",
+          "storm_threat": "Storm threat"
+        },
+        "data_description": {
+          "living_temperature": "The AC's room. Cooling follows this, not the AC's own reading.",
+          "bedroom_temperature": "The bedroom fan runs for comfort from this.",
+          "voc_sensor": "Air out is suggested when this stays high.",
+          "co2_sensor": "Air out is suggested when this is high.",
+          "pm25_sensor": "Starts the purifier and the bedroom fan on particle spikes.",
+          "weather": "Its temperature tells when airing out cools for free, and its daily forecast high starts cooling early on hot days.",
+          "persons": "Comfort only while someone is home. Leave empty to treat the home as always occupied.",
+          "air_conditioner": "A portable AC. Cool and dry need its exhaust fitted (a switch on the device); fan only doesn't. Heat is never used (it has no heating element).",
+          "air_purifier": "Runs for particles, faster the worse they are, quiet at night.",
+          "bedroom_fan": "A fan (with a HEPA filter, or not) for summer comfort and particle spikes.",
+          "living_humidity": "The AC dries the air (dry mode) when this is high.",
+          "living_backup": "Used in this order when the living room sensor hasn't reported for a while (it dropped out 150 times in 20 days).",
+          "bedroom_presence": "Night starts when you go to bed instead of at a fixed time.",
+          "pollen_sensors": "No airing out while any of these is high.",
+          "outdoor_aqi": "European AQI. No airing out while it's poor.",
+          "strike_distance": "Distance to the closest strike, in km. A close storm switches the devices off against power surges.",
+          "storm_eta": "Minutes until a storm arrives (Lightning Analytics).",
+          "storm_threat": "Storm threat score, % (Lightning Analytics)."
+        }
+      },
+      "reconfigure": {
+        "title": "Home Environment",
+        "description": "Change the sensors or devices.",
+        "data": {
+          "name": "Name",
+          "living_temperature": "Living room temperature",
+          "living_backup": "Backup temperatures",
+          "living_humidity": "Living room humidity",
+          "bedroom_temperature": "Bedroom temperature",
+          "bedroom_presence": "Bedroom presence",
+          "voc_sensor": "Bedroom VOC",
+          "co2_sensor": "Bedroom CO₂",
+          "pm25_sensor": "PM2.5",
+          "weather": "Weather (forecast)",
+          "pollen_sensors": "Pollen",
+          "outdoor_aqi": "Outdoor air quality",
+          "persons": "People who live here",
+          "air_conditioner": "Air conditioner",
+          "air_purifier": "Air purifier",
+          "bedroom_fan": "Bedroom fan",
+          "strike_distance": "Closest lightning strike",
+          "storm_eta": "Storm arrival",
+          "storm_threat": "Storm threat"
+        },
+        "data_description": {
+          "living_temperature": "The AC's room. Cooling follows this, not the AC's own reading.",
+          "bedroom_temperature": "The bedroom fan runs for comfort from this.",
+          "voc_sensor": "Air out is suggested when this stays high.",
+          "co2_sensor": "Air out is suggested when this is high.",
+          "pm25_sensor": "Starts the purifier and the bedroom fan on particle spikes.",
+          "weather": "Its temperature tells when airing out cools for free, and its daily forecast high starts cooling early on hot days.",
+          "persons": "Comfort only while someone is home. Leave empty to treat the home as always occupied.",
+          "air_conditioner": "A portable AC. Cool and dry need its exhaust fitted (a switch on the device); fan only doesn't. Heat is never used (it has no heating element).",
+          "air_purifier": "Runs for particles, faster the worse they are, quiet at night.",
+          "bedroom_fan": "A fan (with a HEPA filter, or not) for summer comfort and particle spikes.",
+          "living_humidity": "The AC dries the air (dry mode) when this is high.",
+          "living_backup": "Used in this order when the living room sensor hasn't reported for a while (it dropped out 150 times in 20 days).",
+          "bedroom_presence": "Night starts when you go to bed instead of at a fixed time.",
+          "pollen_sensors": "No airing out while any of these is high.",
+          "outdoor_aqi": "European AQI. No airing out while it's poor.",
+          "strike_distance": "Distance to the closest strike, in km. A close storm switches the devices off against power surges.",
+          "storm_eta": "Minutes until a storm arrives (Lightning Analytics).",
+          "storm_threat": "Storm threat score, % (Lightning Analytics)."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This home is already set up.",
+      "reconfigure_successful": "Saved."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Thresholds",
+        "description": "Defaults are measured in this home.",
+        "data": {
+          "cool_start": "Start cooling at",
+          "cool_stop": "Cool down to",
+          "night_setpoint": "Night temperature",
+          "evening_from": "Cool the bedroom from",
+          "evening_target": "Bedroom before bed",
+          "precool_forecast": "Pre-cool when the forecast high is at least",
+          "precool_earliest": "Pre-cool no earlier than",
+          "precool_by": "Pre-cool done by",
+          "away_max": "Cool when away only above",
+          "free_delta": "Air out instead when outside is cooler by",
+          "free_wait": "Wait for airing out before cooling",
+          "ac_min_on": "AC shortest run",
+          "ac_min_off": "AC shortest rest",
+          "dry_start": "Dry the air from",
+          "dry_stop": "Dry down to",
+          "ac_fan_on": "AC fan only from",
+          "ac_fan_off": "AC fan only off at",
+          "pm_start": "Purifier starts at",
+          "pm_medium": "Medium speed from",
+          "pm_high": "High speed from",
+          "pm_clear": "Clear below",
+          "pm_clear_minutes": "Clear for",
+          "fan_on": "Bedroom fan on at",
+          "fan_off": "Bedroom fan off at",
+          "voc_air_out": "Air out when VOC is at least",
+          "voc_minutes": "for",
+          "voc_clear": "VOC clear below",
+          "co2_air_out": "Air out when CO₂ is at least",
+          "co2_clear": "CO₂ clear below",
+          "pollen_max": "No airing out from pollen",
+          "aqi_max": "No airing out from outdoor AQI",
+          "night_start": "Night starts",
+          "night_end": "Night ends",
+          "manual_hold": "Leave a device alone after you change it",
+          "stale_minutes": "A sensor counts as missing after",
+          "storm_km": "Thunder protection within",
+          "storm_eta_minutes": "or a storm arriving within",
+          "storm_threat_pct": "or a storm threat of",
+          "storm_clear_minutes": "Back on after the last close strike"
+        },
+        "data_description": {
+          "cool_start": "Measured: indoors passes 25-27 °C by late afternoon on warm days.",
+          "precool_forecast": "The AC gains about half a degree an hour, so on hot days it starts early.",
+          "pm_start": "Normal PM2.5 here tops out at 3.",
+          "voc_air_out": "Bedroom VOC is 145 ppb typically; neither the purifier nor the HEPA fan lowers it, fresh air does.",
+          "night_setpoint": "Held overnight (±0.5 °C); the purifier stays on low.",
+          "manual_hold": "After you switch a device by hand, the engine leaves it for this long.",
+          "dry_start": "Summer 2025 never reached 55 % indoors, so this is a safeguard. Dry mode runs the compressor (1.3 kW) and needs the exhaust fitted.",
+          "ac_fan_on": "Moving air in the living room before cooling is needed: about 50 W, no exhaust needed.",
+          "precool_by": "Indoors peaked late afternoon in 2025. It starts as early as its learned cooling rate needs (from 0.1 °C an hour on hot days).",
+          "evening_target": "Summer nights sat at 25.8 °C in the bedroom. Leave the bedroom door open.",
+          "free_delta": "94 % of warm hours in 2025 were 2 °C or more cooler outside. Air out is suggested and the compressor waits; fan only still runs.",
+          "stale_minutes": "Then the backup temperatures are used.",
+          "storm_km": "July 2025: strikes 3.7 and 5.1 km away; storms within 20 km lasted 2-28 minutes. Everything goes off and nothing starts.",
+          "storm_clear_minutes": "The 30-30 rule: wait 30 minutes after the last close thunder."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "air_conditioner": {
+        "name": "Air conditioner",
+        "state": {
+          "off": "Off",
+          "cooling": "Cooling",
+          "precool": "Pre-cooling",
+          "night": "Night cooling",
+          "away_guard": "Cooling while away",
+          "evening": "Cooling the bedroom",
+          "air_out_first": "Air out first",
+          "drying": "Drying",
+          "circulating": "Fan only",
+          "min_run": "Finishing its run",
+          "rest": "Resting",
+          "not_vented": "Exhaust not fitted",
+          "manual": "Manual",
+          "paused": "Paused",
+          "no_data": "No temperature",
+          "thunder": "Thunder protection"
+        }
+      },
+      "air_purifier": {
+        "name": "Air purifier",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "clearing": "Clearing",
+          "manual": "Manual",
+          "paused": "Paused",
+          "no_data": "No PM2.5",
+          "thunder": "Thunder protection"
+        }
+      },
+      "bedroom_fan": {
+        "name": "Bedroom fan",
+        "state": {
+          "off": "Off",
+          "comfort": "Comfort",
+          "particles": "Particles",
+          "manual": "Manual",
+          "paused": "Paused",
+          "thunder": "Thunder protection"
+        }
+      },
+      "sensor_dropouts": {
+        "name": "Sensor dropouts"
+      }
+    },
+    "binary_sensor": {
+      "air_out": {
+        "name": "Air out"
+      },
+      "thunder_protection": {
+        "name": "Thunder protection"
+      }
+    },
+    "switch": {
+      "automatic": {
+        "name": "Automatic"
+      },
+      "exhaust_vented": {
+        "name": "AC exhaust fitted"
+      }
+    },
+    "event": {
+      "activity": {
+        "name": "Activity",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "cooling_started": "Cooling started",
+              "drying_started": "Drying started",
+              "fan_only_started": "Fan only started",
+              "ac_stopped": "AC stopped",
+              "purifier_started": "Purifier started",
+              "purifier_speed_changed": "Purifier speed changed",
+              "purifier_stopped": "Purifier stopped",
+              "bedroom_fan_started": "Bedroom fan started",
+              "bedroom_fan_stopped": "Bedroom fan stopped",
+              "air_out_started": "Air out started",
+              "air_out_cleared": "Air out cleared",
+              "taken_over_by_hand": "Taken over by hand",
+              "handed_back": "Handed back",
+              "thunder_protection_started": "Thunder protection started",
+              "thunder_protection_ended": "Thunder protection ended"
+            }
+          }
+        }
+      }
+    }
+  }
+}
